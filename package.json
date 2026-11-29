@@ -1,0 +1,21 @@
+{
+  "name": "pipeline-ar-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc --build tsconfig.json",
+    "clean": "node ./node_modules/typescript/bin/tsc --build --clean tsconfig.json",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --build tsconfig.json",
+    "test": "node --test tests/dist/phase01.test.js",
+    "verify:invariants": "node scripts/verify-source-invariants.mjs",
+    "verify:repro-build": "node scripts/reproducible-build-check.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

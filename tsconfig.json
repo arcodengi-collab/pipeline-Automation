@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/domain" },
+    { "path": "./packages/contracts" },
+    { "path": "./packages/client" },
+    { "path": "./apps/control-center" },
+    { "path": "./apps/server" },
+    { "path": "./tests" }
+  ]
+}

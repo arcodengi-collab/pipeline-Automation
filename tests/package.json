@@ -1,0 +1,13 @@
+{
+  "name": "@pipeline-ar/tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@pipeline-ar/domain": "workspace:*",
+    "@pipeline-ar/contracts": "workspace:*",
+    "@pipeline-ar/client": "workspace:*",
+    "@pipeline-ar/control-center": "workspace:*",
+    "@pipeline-ar/server": "workspace:*"
+  }
+}
