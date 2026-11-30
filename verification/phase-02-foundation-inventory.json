@@ -1,0 +1,11 @@
+[
+  "round-trips a valid synthetic project across client, contracts, server, and control-center",
+  "rejects invalid identifiers, duplicate registrations, malformed fields, and unratified pilot bindings",
+  "rejects unresolved contracts, protected-path overlaps, and invalid budgets while locking valid contracts",
+  "rejects every missing required task field before persistence and accepts a valid contract",
+  "enforces deterministic 17-stage sequential transitions and sole orchestrator completion",
+  "reports a structured failure when opening a database at a directory path",
+  "reports a structured failure when restoring a snapshot to an existing directory",
+  "reports writer contention without partial writes and succeeds after the lock is released",
+  "replays versioned migrations idempotently, detects tampered SQL, and restores database fixtures with active constraints"
+]

@@ -1,0 +1,28 @@
+name: Phase 02 verifier rehearsal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-checks:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26.13.1'
+      - run: npm install --global pnpm@12.23.0 --ignore-scripts
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+      - run: node scripts/verify-test-inventory.mjs verification/phase-02-foundation-inventory.json tests/dist/phase01.test.js
+      - run: node --test verification/phase-02-rehearsal.test.mjs
