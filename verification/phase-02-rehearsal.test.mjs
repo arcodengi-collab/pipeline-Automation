@@ -77,6 +77,7 @@ function evidence(change = () => {}, expectedIdentity = identity) {
   const reviews = Object.entries(passingReviews).map(([rule, fields]) => ({
     rule,
     verdict: "pass",
+    ...(rule === "R18" ? { chartApprovedAt: "2026-11-30T06:00:00.000Z", implementationStartedAt: "2026-11-30T07:00:00.000Z" } : {}),
     artifacts: Object.fromEntries(fields.map(field => [field, hash(field)]))
   }));
   change(reviews);
@@ -104,4 +105,17 @@ test("F13: chart approval and implementation provenance are required", () => {
   assert.deepEqual(evidence(([, , , review]) => { delete review.artifacts.approvedStatechart; }), ["R18"]);
   assert.deepEqual(evidence(([, , , review]) => { delete review.artifacts.implementationProvenance; }), ["R18"]);
   assert.deepEqual(evidence(), []);
+});
+
+test("F13: a late chart approval is rejected", () => {
+  assert.deepEqual(evidence(([, , , review]) => {
+    review.chartApprovedAt = "2026-11-30T08:00:00.000Z";
+    review.implementationStartedAt = "2026-11-30T07:00:00.000Z";
+  }), ["R18"]);
+});
+
+test("F08 and F11: verifier inventory stays protected even if in scope", () => {
+  const path = "verification/phase-02-foundation-inventory.json";
+  assert.ok(compareCandidate(new Map([[path, "original"]]), new Map([[path, "changed"]]), new Set([path]))
+    .some(finding => finding.rule === "R15"));
 });

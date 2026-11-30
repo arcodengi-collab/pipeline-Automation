@@ -11,6 +11,12 @@ const required = new Map([
   ["R18", ["approvedStatechart", "transitionResults", "implementationProvenance"]]
 ]);
 
+function timestamp(value) {
+  if (typeof value !== "string") return NaN;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString() === value ? parsed : NaN;
+}
+
 export function checkReviewEvidence(payload, signature, trustedKey, identity) {
   const key = createPublicKey(trustedKey);
   if (key.asymmetricKeyType !== "ed25519" || !verify(null, payload, key, signature)) {
@@ -30,6 +36,13 @@ export function checkReviewEvidence(payload, signature, trustedKey, identity) {
     if (matches.length !== 1 || review.verdict !== "pass" ||
         !fields.every(field => digest(review.artifacts?.[field]))) {
       findings.push({ rule, reason: "Expected one passing signed review with all required artifact digests." });
+      continue;
+    }
+    if (rule === "R17" && review.artifacts.baseFailure === review.artifacts.candidatePass) {
+      findings.push({ rule, reason: "Base failure and candidate success require distinct receipts." });
+    }
+    if (rule === "R18" && !(timestamp(review.chartApprovedAt) < timestamp(review.implementationStartedAt))) {
+      findings.push({ rule, reason: "Statechart approval must precede implementation." });
     }
   }
   return findings;

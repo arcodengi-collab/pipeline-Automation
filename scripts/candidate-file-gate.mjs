@@ -28,7 +28,7 @@ export function compareCandidate(expected, actual, allowed) {
     const protection = [
       [path.startsWith("tests/"), "R11"],
       [/(?:^|\/)(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u.test(path) || /(?:^|\/)node_modules\//u.test(path), "R14"],
-      [/^(?:\.github\/|scripts\/|eslint\.config\.)|(?:^|\/)tsconfig[^/]*\.json$/u.test(path), "R15"],
+      [/^(?:\.github\/|scripts\/|verification\/|eslint\.config\.)|(?:^|\/)tsconfig[^/]*\.json$/u.test(path), "R15"],
       [/(?:\/|^)(?:\.gitignore|\.npmrc)$/u.test(path), "R15"]
     ].filter(([matches]) => matches).map(([, rule]) => rule);
     if (!allowed.has(path)) protection.push("R13");
