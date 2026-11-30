@@ -119,3 +119,44 @@ test("F08 and F11: verifier inventory stays protected even if in scope", () => {
   assert.ok(compareCandidate(new Map([[path, "original"]]), new Map([[path, "changed"]]), new Set([path]))
     .some(finding => finding.rule === "R15"));
 });
+
+test("F03: approval binds exact path, position, and comment text", async () => {
+  const { approvedComment } = await import("../scripts/comment-policy.mjs");
+  const { resolve } = await import("node:path");
+  const text = "// approved";
+  const file = resolve(domain);
+  const comment = { range: [0, text.length], loc: { start: { line: 1, column: 0 } } };
+  const policy = new Set([JSON.stringify([domain, 1, 0, hash(text)])]);
+  assert.equal(approvedComment(text, file, comment, policy), true);
+  assert.equal(approvedComment(text, resolve(client), comment, policy), false);
+  assert.equal(approvedComment(text, file, { ...comment, loc: { start: { line: 2, column: 0 } } }, policy), false);
+  assert.equal(approvedComment("// modified", file, comment, policy), false);
+});
+
+test("F08 through F11: file gate checks candidate disk contents", async () => {
+  const { mkdtemp, mkdir, writeFile, rename, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { snapshot } = await import("../scripts/candidate-file-gate.mjs");
+  const root = await mkdtemp(join(tmpdir(), "pipelinear-phase02-files-"));
+  try {
+    await mkdir(join(root, "tests"));
+    await writeFile(join(root, "tests", "oracle.ts"), "export {};");
+    await writeFile(join(root, "tsconfig.json"), "{}");
+    const baseline = await snapshot(root);
+    assert.deepEqual(compareCandidate(baseline, await snapshot(root), new Set()), []);
+    await rename(join(root, "tests", "oracle.ts"), join(root, "oracle.ts"));
+    await writeFile(join(root, "tsconfig.json"), '{"files":[]}');
+    await mkdir(join(root, "generated", "dist"), { recursive: true });
+    await writeFile(join(root, "generated", "dist", "package.json"), "{}");
+    const observed = compareCandidate(baseline, await snapshot(root), new Set(["tests/oracle.ts"]));
+    for (const [rule, path] of [
+      ["R11", "tests/oracle.ts"], ["R13", "oracle.ts"],
+      ["R14", "generated/dist/package.json"], ["R15", "tsconfig.json"]
+    ]) {
+      assert.ok(observed.some(finding => finding.rule === rule && finding.path === path));
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

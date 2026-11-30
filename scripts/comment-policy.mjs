@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { relative } from "node:path";
 
-const exceptions = new Map();
+const ownerApprovedExceptions = new Set();
 
-export function approvedComment(source, file, comment) {
+export function approvedComment(source, file, comment, exceptions = ownerApprovedExceptions) {
   const path = relative(import.meta.dirname + "/..", file).replaceAll("\\", "/");
   const digest = createHash("sha256").update(source.slice(...comment.range)).digest("hex");
   const key = JSON.stringify([path, comment.loc.start.line, comment.loc.start.column, digest]);
