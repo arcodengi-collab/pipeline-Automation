@@ -51,7 +51,12 @@ export function checkSourceGraph(files) {
           effects.set(rule, { rule, file, line: line + 1 });
         }
       }
-            if (fromLayer === "tests" && ts.isCallExpression(node)) {
+      if (ts.isCallExpression(node) && ts.isElementAccessExpression(node.expression) &&
+          !ts.isStringLiteralLike(node.expression.argumentExpression)) {
+        const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
+        effects.set("R02", { rule: "R02", file, line: line + 1, reference: "<unresolved call>" });
+      }
+      if (fromLayer === "tests" && ts.isCallExpression(node)) {
         const callee = node.expression;
         const selector = ts.isPropertyAccessExpression(callee) ? callee.name.text :
           ts.isElementAccessExpression(callee) && ts.isStringLiteralLike(callee.argumentExpression) ?
@@ -66,7 +71,7 @@ export function checkSourceGraph(files) {
           findings.push({ rule: "R12", file, line: line + 1, reference: option?.name.text ?? selector });
         }
       }
-if (ts.isImportDeclaration(node) || (ts.isExportDeclaration(node) && node.moduleSpecifier)) {
+      if (ts.isImportDeclaration(node) || (ts.isExportDeclaration(node) && node.moduleSpecifier)) {
         add(node.moduleSpecifier, node);
       } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
         add(node.moduleReference.expression, node);

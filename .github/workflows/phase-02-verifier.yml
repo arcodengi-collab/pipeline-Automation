@@ -25,4 +25,28 @@ jobs:
       - run: npm run build
       - run: npm run lint
       - run: node scripts/verify-test-inventory.mjs verification/phase-02-foundation-inventory.json tests/dist/phase01.test.js
-      - run: node --test verification/phase-02-rehearsal.test.mjs
+      - run: node verification/phase-02-ci-receipt.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase-02-receipt
+          path: phase-02-receipt.json
+          if-no-files-found: error
+
+  attest:
+    needs: baseline-checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: phase-02-receipt
+      - uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661
+        with:
+          subject-path: phase-02-receipt.json
+      - name: Verify receipt against this workflow and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify phase-02-receipt.json --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/phase-02-verifier.yml"
