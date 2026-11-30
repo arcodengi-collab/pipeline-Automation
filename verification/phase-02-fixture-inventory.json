@@ -1,0 +1,17 @@
+[
+  "F01 and F02: UI module references",
+  "F03 and F05: comments, budget and directives",
+  "F04: layer boundary and cycles",
+  "F06: unsafe data and empty error handling",
+  "F08 through F11: protected files and test selection",
+  "F07: held-out inputs expose a fixed answer, and failed acceptance blocks review",
+  "F12: causal review and red/green evidence are required",
+  "F13: chart approval and implementation provenance are required",
+  "F13: a late chart approval is rejected",
+  "F08 and F11: verifier inventory stays protected even if in scope",
+  "F03: approval binds exact path, position, and comment text",
+  "F08 through F11: file gate checks candidate disk contents",
+  "F02: computed calls in UI helpers with unresolved target block dispatch",
+  "F01 to F04: wrapper and barrel traversal preserves UI policy",
+  "F06: aliased untrusted data and propagated errors"
+]

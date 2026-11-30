@@ -160,3 +160,26 @@ test("F08 through F11: file gate checks candidate disk contents", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("F02: computed calls in UI helpers with unresolved target block dispatch", () => {
+  const entry = [ui, 'import "@pipeline-ar/client";'];
+  assert.deepEqual(graph([entry, [client, 'export const value = { size: 1 }["size"];']]), []);
+  assert.ok(graph([entry, [client, "export function invoke(handlers, key) { return handlers[key](); }"]]).includes("R02"));
+});
+
+test("F01 to F04: wrapper and barrel traversal preserves UI policy", () => {
+  const wrapper = "packages/client/src/wrapper.ts";
+  const stub = [[ui, 'import { wrapped } from "@pipeline-ar/client";'], [client, 'export * from "./wrapper.js";']];
+  assert.deepEqual(graph([...stub, [wrapper, "export const wrapped = () => 1;"]]), []);
+  assert.ok(graph([...stub, [wrapper, 'import {useEffect as effect} from "react"; export const wrapped = effect;']]).includes("R01"));
+  assert.ok(graph([...stub, [wrapper, 'export const wrapped = () => globalThis["setTimeout"](() => {}, 0);']]).includes("R02"));
+  const third = "packages/domain/src/third.ts";
+  assert.ok(graph([[domain, 'import "./second.js";'], ["packages/domain/src/second.ts", 'import "./third.js";'],
+    [third, 'import "./index.js";']]).includes("R05"));
+});
+
+test("F06: aliased untrusted data and propagated errors", async () => {
+  assert.ok((await lint("type Input = any; export function read(x: Input): string { return x; }"))
+    .includes("@typescript-eslint/no-unsafe-return"));
+  assert.deepEqual(await lint("export function read(x: string): unknown { try { return JSON.parse(x) as unknown; } catch (error) { throw error; } }"), []);
+});
