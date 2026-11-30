@@ -7,7 +7,7 @@ import { approvedComment, commentBudget } from "./comment-policy.mjs";
 
 const eslint = new ESLint({ allowInlineConfig: false });
 const reports = await eslint.lintFiles([
-  "apps/**/*.ts", "packages/**/*.ts", "tests/**/*.ts", "scripts/**/*.mjs", "eslint.config.mjs"
+  "apps/**/*.ts", "packages/**/*.ts", "tests/**/*.ts", "scripts/**/*.mjs", "verification/**/*.mjs", "eslint.config.mjs"
 ]);
 const formatter = await eslint.loadFormatter("stylish");
 const diagnostics = await formatter.format(reports);

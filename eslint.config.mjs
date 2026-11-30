@@ -42,7 +42,7 @@ const policy = {
 export default [
   { ignores: ["**/dist/**", "**/dist-tests/**"] },
   {
-    files: ["{apps,packages,tests}/**/*.ts", "scripts/**/*.mjs", "eslint.config.mjs"],
+    files: ["{apps,packages,tests}/**/*.ts", "scripts/**/*.mjs", "verification/**/*.mjs", "eslint.config.mjs"],
     linterOptions: { noInlineConfig: true },
     plugins: { "pipeline-ar": policy },
     rules: {
